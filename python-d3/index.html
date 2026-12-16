@@ -5,26 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NWEA Research Works</title>
 <meta name="description" content="NWEA research publications, collaborators and topics. Explore the network and open the original reports.">
-<link rel="stylesheet" href="./styles.css?v=works4">
+<link rel="stylesheet" href="./styles.css?v=team6">
 <script defer src="./vendor/d3.v7.min.js"></script>
-<script defer src="./static-model.js"></script>
-<script defer src="./app.js?v=works4"></script>
+<script defer src="./static-model.js?v=team6"></script>
+<script defer src="./app.js?v=team6"></script>
 </head>
 <body>
 <header>
   <svg viewBox="0 0 36 36" aria-hidden="true" width="36" height="36"><path d="M6 11 24 5 31 24 12 30Z M6 11 31 24 M24 5 12 30" stroke="#8cdbce" stroke-width="1.6" fill="none"/><g fill="#68d4c3"><circle cx="6" cy="11" r="4"/><circle cx="12" cy="30" r="4"/><circle cx="24" cy="5" r="4"/></g><circle cx="31" cy="24" r="5" fill="#fff"/></svg>
   <h1>NWEA Research Works</h1>
-  <nav aria-label="Views"><a href="#network">Network</a><a href="#works">Publications</a><a href="#themes">Topics</a></nav>
+  <nav aria-label="Views"><a href="#network">Network</a><a href="#works">Publications</a><a href="#counts">Counts &amp; trends</a><a href="#themes">Topic matrix</a></nav>
   <button id="about">About</button>
 </header>
 <main>
-  <form id="filters" hidden>
+  <form id="filters" autocomplete="off" hidden>
     <label>Search<input id="q" placeholder="Title, author or topic" type="search" maxlength="300"></label>
     <label>Research topic<select id="theme"><option value="">All topics</option></select></label>
     <label>Publication type<select id="type"><option value="">All types</option></select></label>
     <label>Author<select id="author"><option value="">All authors</option></select></label>
     <label>Year posted<select id="year"><option value="">All years</option></select></label>
+    <button type="button" id="moreFilters" aria-controls="extras" aria-expanded="false">More filters</button>
     <button id="clear" type="reset">Reset</button>
+    <div id="extras" hidden>
+      <label>Publication class<select id="cls"><option value="">All classes</option></select></label>
+      <label>Product<select id="product"><option value="">All products</option></select></label>
+      <label>Posted from<select id="y0"><option value="">Any year</option></select></label>
+      <label>Through<select id="y1"><option value="">Any year</option></select></label>
+      <label><input type="checkbox" id="pdf"> PDF available</label>
+      <label><input type="checkbox" id="byline"> Has a byline</label>
+      <label><input type="checkbox" id="teamCredit"> Includes a team member</label>
+    </div>
   </form>
   <p role="status" id="status">Loading publications…</p>
   <section id="network" class="screen" hidden>
@@ -34,31 +44,61 @@
         <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
         <button id="fit" title="Fit network">Fit</button>
       </div></div>
+      <div class="scope">
+        <div class="switch" role="group" aria-label="Network scope">
+          <button id="roster" aria-pressed="true">RPP team (22)</button>
+          <button id="everyone" aria-pressed="false">All contributors</button>
+        </div>
+        <label>Min. shared <input id="min_shared" aria-label="Minimum shared publications" type="number" step="1" min="1" max="317" value="1"></label>
+        <div class="layoutActions"><button id="reheat">Rearrange</button><button id="motion">Start motion</button></div>
+      </div>
       <div class="plot">
         <svg id="net" role="group" aria-label="Coauthor network. Select an author or connection for publications."></svg>
         <div id="tip" hidden></div><p id="noLinks" hidden></p>
       </div>
       <div class="key"><b>Primary topic</b><span>Learning &amp; growth</span><span>Assessment</span><span>Schools &amp; instruction</span><span>Equity &amp; access</span><span>Other</span></div>
-      <div class="note"><span id="totals"></span><span>Circle size shows publication count. Select a line for shared work.</span></div>
+      <div class="note"><span id="totals"></span><span>Select a circle or line to see publications. Drag circles to move them.</span></div>
     </div>
     <aside><div class="heading"><h2 id="feedTitle">Latest publications</h2><span id="feedCount"></span></div>
     <div id="selection" hidden><span></span><button id="unfocus" aria-label="Clear network selection">×</button></div>
     <div id="feed"></div><button id="all">View all publications →</button></aside>
   </section>
+  <section id="relations" hidden>
+    <div class="heading"><h2>Contributors and connections</h2><span id="scopeNote"></span></div>
+    <div class="tableGrid">
+      <div class="scroll"><table><thead><tr><th>Contributor</th><th>Publications</th><th>Team</th></tr></thead><tbody id="people"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Collaborators</th><th>Shared publications</th></tr></thead><tbody id="pairs"></tbody></table></div>
+    </div>
+  </section>
   <section id="works" class="screen" hidden>
-    <div class="heading"><h2>Publications <small id="number"></small></h2><div class="tools"><label><input id="pdf" type="checkbox"> PDF available</label><select aria-label="Sort publications" id="order"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></div></div>
+    <div class="heading"><h2>Publications <small id="number"></small></h2><div class="tools"><button id="csv">Download CSV</button><select aria-label="Sort publications" id="order"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option><option value="type">Publication type</option><option value="authors">Most contributors</option></select></div></div>
     <div id="workList"></div><button id="more">Show more</button>
   </section>
+  <section id="counts" class="screen" hidden>
+    <div class="heading"><h2>Counts &amp; trends</h2><span>Publications can cover multiple topics.</span></div>
+    <div id="stats"></div>
+    <div class="breakdowns">
+      <div><h3>Research topics</h3><div id="topics"></div></div>
+      <div><h3>Publication types</h3><div id="types"></div><h3>Posted years</h3><div id="years"></div></div>
+      <div><h3>Publication classes</h3><div id="classes"></div></div>
+      <div><h3>Products</h3><div id="products"></div></div>
+      <div><h3>Contributors</h3><div id="authors"></div></div>
+      <div><h3>RPP team</h3><div id="members"></div></div>
+    </div>
+  </section>
   <section id="themes" class="screen" hidden>
-    <div class="heading"><h2>Research topics</h2><span>Publications can cover multiple topics.</span></div>
-    <div class="breakdowns"><div><h3>Topic</h3><div id="topics"></div></div><div><h3>Publication type</h3><div id="types"></div><h3>Year posted</h3><div id="years"></div></div></div>
+    <div class="heading"><h2>Topic matrix</h2><span id="matrixCount"></span></div>
+    <p>Select a count to open the matching publications. An entry can have several types. Each row total counts it once.</p>
+    <div class="scroll" id="matrix"></div>
   </section>
   <footer><span id="edition"></span><a target="_blank" rel="noopener" href="https://www.nwea.org/research/publications/">NWEA Research Library ↗</a></footer>
 </main>
 <dialog id="method"><div class="heading"><h2>About the network</h2><button id="close" aria-label="Close">×</button></div>
-<p>Each circle represents a contributor credited on a shared publication. Lines connect contributors on the same work. Thicker lines indicate more shared entries. Select a circle or a line to see the publications behind it.</p>
+<p>The RPP team view uses the project’s original list of 22 NWEA researchers. It reflects the saved group from September 2026. It does not establish current or historical employment. Select All contributors to include their collaborators and other research groups.</p>
+<p>The scope and minimum apply to the map and its tables. The reading list, counts and matrix use the publication filters above. Use More filters to limit the entire library to work with a team member.</p>
+<p>Each circle represents a contributor. Lines connect contributors on the same work. Thicker lines indicate more shared entries. Select a circle or a line to see the publications behind it.</p>
 <p>Colors group NWEA’s topics into broad subject areas. Each publication counts once in each area it covers. The most frequent area determines the color. Ties follow the order in the legend. The topic filter uses NWEA’s original terms.</p>
-<p>The library includes individual works, appendices and entries without an author. The network uses credited contributors, including editors, and excludes organization-only credits. Names may have variants. A connection describes a shared credit and does not establish employment.</p>
+<p>The library includes individual works, appendices and entries without an author. The network uses credited contributors, including editors, and excludes organization-only credits. The team view retains members without a visible connection. The full map shows connected contributors, and the tables include individual authors. Names may have variants. A connection describes a shared credit and does not establish employment.</p>
 <p>Dates refer to the NWEA website posting date. The collection is refreshed from NWEA’s public catalog and publication pages. This independent project was developed by Nilkamal Shah.</p>
-<a target="_blank" rel="noopener" href="https://github.com/nilkamal11/nwea-research-works">Source and methods ↗</a></dialog>
+<a target="_blank" rel="noopener" href="https://github.com/nilkamal11/nwea-research-works">Source and methods ↗</a> · <a target="_blank" rel="noopener" href="https://nilkamal11.github.io/nwea-research-works/archive.html">September archive ↗</a></dialog>
 </body></html>

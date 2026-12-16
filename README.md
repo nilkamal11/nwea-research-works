@@ -1,12 +1,16 @@
 # NWEA Research Works
 
-[Open the collaboration network](https://nilkamal11.github.io/nwea-research-works/python-d3/) · [Browse publications](https://nilkamal11.github.io/nwea-research-works/python-d3/#works) · [Explore research topics](https://nilkamal11.github.io/nwea-research-works/python-d3/#themes)
+[Open the collaboration network](https://nilkamal11.github.io/nwea-research-works/python-d3/) · [Browse publications](https://nilkamal11.github.io/nwea-research-works/python-d3/#works) · [Counts and trends](https://nilkamal11.github.io/nwea-research-works/python-d3/#counts) · [Topic matrix](https://nilkamal11.github.io/nwea-research-works/python-d3/#themes)
 
 I built this explorer to show how NWEA researchers collaborate and give readers a way to find the work behind each connection. The first view puts the network alongside the most recent publications. A reader interested in reading instruction can select **Reading & language arts**, choose a researcher or a connection and open the original publication on NWEA’s website.
 
 ## Reading the map
 
-A circle represents a contributor with a shared credit. Its size reflects how many entries credit that contributor in the selection. A line connects contributors credited on the same entry. Thicker lines indicate more shared work. Select a line for the corresponding publications. Click the background to return to the full selection.
+The map starts with **RPP team**, the project's original 22-person NWEA roster. It is a saved selection from September 2026, not an official staff directory. Select **All contributors** to see the wider network. The minimum shared publication setting affects connections. Team members remain on the map even if none of their connections meet the threshold. The tables below the map list contributors and shared publications.
+
+The map setting leaves the publication list, charts and matrix at full scope. Choose **More filters** to limit them by publication class, product, year range, PDF availability, byline or team participation. In **Counts & trends**, select a bar to read the corresponding publications. In **Topic matrix**, select a topic, publication type or a single cell. Each topic total counts an entry once even if the entry has several types.
+
+A circle represents a contributor. Its size reflects how many entries credit that contributor in the selection. A line connects contributors credited on the same entry. Thicker lines indicate more shared work. Select a line for the corresponding publications. Click the background to return to the full selection.
 
 The topic and publication type filters use NWEA’s own labels. For the map colors, I group topics into broader subject areas in `python-d3/app.js`. A publication counts once in each subject area it covers. The most frequent area for the contributor sets the color, with ties resolved in legend order. These colors describe the selected work. They do not identify a department or a person’s position.
 

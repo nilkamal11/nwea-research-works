@@ -15,7 +15,8 @@
     return {
       q: text('q'), cls: text('cls'), type: text('type'), theme: text('theme'),
       author: text('author'), y0: text('y0'), y1: text('y1'),
-      pdf: asBoolean(values.pdf),
+      pdf: asBoolean(values.pdf), byline: asBoolean(values.byline),
+      team: asBoolean(values.team), product: text('product'),
       roster_only: values.roster_only === undefined ? true : asBoolean(values.roster_only),
       min_shared: Math.max(1, Math.min(317, Math.trunc(Number(values.min_shared)) || 1)),
     };
@@ -29,6 +30,9 @@
     if (filter.y0 && work.year < filter.y0) return false;
     if (filter.y1 && work.year > filter.y1) return false;
     if (filter.pdf && !work.pdf) return false;
+    if (filter.byline && !work.byline) return false;
+    if (filter.team && !work.nwea.length) return false;
+    if (filter.product && work.product !== filter.product) return false;
     const haystack = [work.title, work.byline, work.type, ...work.themes].join(' ').toLowerCase();
     return !filter.q || haystack.includes(filter.q.toLowerCase());
   }

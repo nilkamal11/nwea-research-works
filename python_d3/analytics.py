@@ -11,7 +11,7 @@ import re
 from scripts.validate_data import load_data_js, validate_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
-QUERY_FIELDS = {"q", "cls", "type", "theme", "author", "y0", "y1", "pdf", "roster_only", "min_shared"}
+QUERY_FIELDS = {"q", "cls", "type", "theme", "author", "y0", "y1", "pdf", "roster_only", "min_shared", "product", "byline", "team"}
 
 
 class QueryError(ValueError):
@@ -33,7 +33,7 @@ def parse_query(values: Mapping | None = None) -> dict:
         if repeated:
             raise QueryError("Each filter must occur once: " + ", ".join(sorted(repeated)))
     result = {}
-    for field in ("q", "cls", "type", "theme", "author", "y0", "y1"):
+    for field in ("q", "cls", "type", "theme", "author", "y0", "y1", "product"):
         value = values.get(field, "")
         if not isinstance(value, str):
             raise QueryError(f"{field} must be text")
@@ -46,7 +46,7 @@ def parse_query(values: Mapping | None = None) -> dict:
             raise QueryError(f"{field} must be a four-digit year")
     if result["y0"] and result["y1"] and result["y0"] > result["y1"]:
         raise QueryError("The first year must not be after the last year")
-    for field, default in (("pdf", False), ("roster_only", True)):
+    for field, default in (("pdf", False), ("roster_only", True), ("team", False), ("byline", False)):
         value = values.get(field, default)
         if isinstance(value, bool):
             result[field] = value
@@ -105,6 +105,12 @@ class ResearchAnalytics:
         if filters["y1"] and work["year"] > filters["y1"]:
             return False
         if filters["pdf"] and not work["pdf"]:
+            return False
+        if filters["byline"] and not work["byline"]:
+            return False
+        if filters["team"] and not work["nwea"]:
+            return False
+        if filters["product"] and filters["product"] != work["product"]:
             return False
         text = " ".join([work["title"], work["byline"], work["type"], *work["themes"]]).lower()
         return not filters["q"] or filters["q"].lower() in text

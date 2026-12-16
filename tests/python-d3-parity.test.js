@@ -17,6 +17,8 @@ const cases = [
   { q: 'no matching publication exists here', roster_only: false },
   { min_shared: 317, roster_only: false },
   { type: 'Book', roster_only: false },
+  { product: 'MAP Growth', team: true, byline: true, y0: '2022' },
+  { byline: true, roster_only: false, min_shared: 2 },
   { q: 'Sharon Bi', roster_only: false },
 ];
 

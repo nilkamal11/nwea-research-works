@@ -1,0 +1,490 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workbook source-build="2021.1.10 (20211.21.1217.2241)" original-version="18.1" version="18.1" source-platform="win" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <document-format-change-manifest>
+    <WorksheetBackgroundTransparency />
+  </document-format-change-manifest>
+  <preferences />
+  <datasources>
+    <datasource caption="NWEA" inline="true" name="net" version="18.1">
+      <connection access_mode="readonly" authentication="auth-none" class="hyper" dbname="Data/Research.hyper" schema="Extract" tablename="Extract" default-settings="yes" username="tableau_internal_user">
+        <relation name="Extract" table="[Extract].[Extract]" type="table" />
+      </connection>
+      <column datatype="string" name="[Label]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Kind]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[Point]" role="dimension" type="ordinal" />
+      <column datatype="real" name="[X]" role="measure" type="quantitative" />
+      <column datatype="real" name="[Y]" role="measure" type="quantitative" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" field="[none:Kind:nk]" type="palette">
+            <map to="#126a78">
+              <bucket>"Core"</bucket>
+            </map>
+            <map to="#56a99f">
+              <bucket>"Partner"</bucket>
+            </map>
+            <map to="#cb522f">
+              <bucket>"Focus"</bucket>
+            </map>
+            <map to="#b2ced2">
+              <bucket>"Connection"</bucket>
+            </map>
+            <map to="#e39768">
+              <bucket>"Frequent"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="Shared research">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#143650" fontsize="18">NWEA  /  Collaboration network</run>
+            <run fontsize="11">
+34 contributors  ·  61 pairs sharing at least 3 library records  ·  December 2026
+Hover for names and counts. Larger circles indicate more records. Thicker links indicate more shared records.</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="NWEA" name="net" />
+          </datasources>
+          <datasource-dependencies datasource="net">
+            <column datatype="string" name="[Label]" role="dimension" type="nominal" />
+            <column datatype="string" name="[Kind]" role="dimension" type="nominal" />
+            <column datatype="integer" name="[Point]" role="dimension" type="ordinal" />
+            <column datatype="real" name="[X]" role="measure" type="quantitative" />
+            <column datatype="real" name="[Y]" role="measure" type="quantitative" />
+            <column-instance column="[Label]" derivation="None" name="[none:Label:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Kind]" derivation="None" name="[none:Kind:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Point]" derivation="None" name="[none:Point:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[X]" derivation="Avg" name="[avg:X:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[Y]" derivation="Avg" name="[avg:Y:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="axis">
+            <encoding attr="space" class="0" field="[net].[avg:X:qk]" field-type="quantitative" min="0" max="940" range-type="fixed" scope="cols" type="space" />
+            <encoding attr="space" class="0" field="[net].[avg:Y:qk]" field-type="quantitative" min="0" max="460" range-type="fixed" scope="rows" type="space" />
+            <format attr="display" class="0" field="[net].[avg:X:qk]" scope="cols" value="false" />
+            <format attr="display" class="0" field="[net].[avg:Y:qk]" scope="rows" value="false" />
+          </style-rule>
+          <style-rule element="mark">
+            <encoding attr="color" field="[net].[none:Kind:nk]" type="palette">
+              <map to="#126a78">
+                <bucket>"Core"</bucket>
+              </map>
+              <map to="#56a99f">
+                <bucket>"Partner"</bucket>
+              </map>
+              <map to="#cb522f">
+                <bucket>"Focus"</bucket>
+              </map>
+              <map to="#b2ced2">
+                <bucket>"Connection"</bucket>
+              </map>
+              <map to="#e39768">
+                <bucket>"Frequent"</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+          <style-rule element="gridline">
+            <format attr="line-visibility" value="off" />
+          </style-rule>
+          <style-rule element="zeroline">
+            <format attr="line-visibility" value="off" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane>
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Polygon" />
+            <encodings>
+              <lod column="[net].[none:Label:nk]" />
+              <color column="[net].[none:Kind:nk]" />
+              <path column="[net].[none:Point:ok]" />
+            </encodings>
+            <customized-tooltip>
+              <formatted-text>
+                <run bold="true">&lt;[net].[none:Label:nk]&gt;</run>
+              </formatted-text>
+            </customized-tooltip>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-transparency" value="255" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[net].[avg:Y:qk]</rows>
+        <cols>[net].[avg:X:qk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="Research explorer (online)">
+      <style />
+      <size />
+      <zones>
+        <zone h="100000" id="1" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="100000" id="2" param="https://nilkamal11.github.io/nwea-research-works/python-d3/?edition=team8#network" type-v2="web" w="100000" x="0" y="0">
+            <zone-style>
+              <format attr="margin" value="0" />
+            </zone-style>
+          </zone>
+        </zone>
+      </zones>
+    </dashboard>
+    <dashboard name="Network extract (offline)">
+      <style />
+      <size minheight="680" minwidth="1000" maxheight="680" maxwidth="1000" />
+      <zones>
+        <zone id="1" x="0" y="0" w="100000" h="100000" type-v2="layout-basic">
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="2" x="3000" y="21324" w="94000" h="67647" name="Shared research" show-title="false">
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="3" x="3000" y="2794" w="4500" h="588" type-v2="text">
+          <formatted-text>
+            <run> </run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#cc5431" />
+          </zone-style>
+        </zone>
+        <zone id="4" x="3000" y="4412" w="62000" h="3676" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#146674" fontsize="9" bold="true">NWEA    /    RESEARCH LIBRARY                          DECEMBER 16, 2026</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="5" x="2800" y="7500" w="96000" h="7206" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#112f44" fontsize="24" bold="true">Collaboration network</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="6" x="3000" y="14853" w="95000" h="4412" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#16384c" fontsize="11" bold="false">Each line connects authors who share at least three publications. Hover over a circle or line to see its details.</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="7" x="3000" y="20000" w="94000" h="147" type-v2="text">
+          <formatted-text>
+            <run> </run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#bbd0d4" />
+          </zone-style>
+        </zone>
+        <zone id="8" x="64400" y="23235" w="100" h="62500" type-v2="text">
+          <formatted-text>
+            <run> </run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#bbd0d4" />
+          </zone-style>
+        </zone>
+        <zone id="9" x="66900" y="22206" w="30300" h="4412" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#12394f" fontsize="15" bold="true">Recent publications</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="10" x="66900" y="26176" w="31000" h="3676" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#476676" fontsize="9" bold="false">Selected briefs and reports</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="11" x="66900" y="31700" w="30500" h="3550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#146674" fontsize="9" bold="true">DEC 2    /    RESEARCH BRIEF</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="12" x="66900" y="35070" w="30500" h="9550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#12394f" fontsize="10" bold="true">Which schools are moving the needle for low-achieving students by third grade?</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="13" x="66900" y="45600" w="30500" h="3550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#146674" fontsize="9" bold="true">NOV 24    /    TECHNICAL REPORT</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="14" x="66900" y="48970" w="30500" h="9550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#12394f" fontsize="10" bold="true">English MAP Reading Fluency technical report</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="15" x="66900" y="59500" w="30500" h="3550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#146674" fontsize="9" bold="true">OCT 28    /    RESEARCH BRIEF</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="16" x="66900" y="62870" w="30500" h="9550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#12394f" fontsize="10" bold="true">Missing at the Top: Lower-income Students Underrepresented Among High Achievers</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="17" x="66900" y="73400" w="30500" h="3550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#146674" fontsize="9" bold="true">OCT 6    /    TECHNICAL REPORT</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="18" x="66900" y="76770" w="30500" h="9550" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#12394f" fontsize="10" bold="true">MAP Growth Course-Specific Tests Technical Report for 2024–2025</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="30" x="9700" y="37206" w="8300" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">James Soland</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="31" x="27300" y="48382" w="8900" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Megan Kuhfeld</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="32" x="31700" y="62059" w="7700" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Karyn Lewis</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="33" x="5300" y="54853" w="9500" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Angela Johnson</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="34" x="15700" y="66029" w="8900" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Beth Tarasawa</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="35" x="48200" y="45147" w="10100" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Scott J. Peters</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="36" x="46700" y="64559" w="9500" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Susan Kowalski</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="37" x="19300" y="53088" w="7000" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Erik Ruzek</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="38" x="51600" y="38235" w="10700" h="2794" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="9" bold="true">Ayesha K. Hashim</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+        <zone id="39" x="3000" y="73824" w="58800" h="147" type-v2="text">
+          <formatted-text>
+            <run> </run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#d0dcdf" />
+          </zone-style>
+        </zone>
+        <zone id="40" x="3000" y="74118" w="30400" h="2647" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#476676" fontsize="8" bold="true">OTHER CONNECTED GROUPS</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="41" x="3000" y="89706" w="94000" h="147" type-v2="text">
+          <formatted-text>
+            <run> </run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+            <format attr="background-color" value="#bbd0d4" />
+          </zone-style>
+        </zone>
+        <zone id="42" x="3000" y="91029" w="95400" h="3235" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#153a4b" fontsize="10" bold="true">34 contributors    /    61 connections     •     Larger circles indicate more publications. Thicker lines indicate more shared work.</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+        <zone id="43" x="3000" y="94853" w="96000" h="3529" type-v2="text">
+          <formatted-text>
+            <run fontcolor="#476676" fontsize="9" bold="false">The online explorer includes the complete set of 325 entries, with filters for topic, publication type, author and year.</run>
+          </formatted-text>
+          <zone-style>
+            <format attr="margin" value="0" />
+            <format attr="padding" value="0" />
+          </zone-style>
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows source-height="800">
+    <window maximized="true" class="dashboard" name="Research explorer (online)">
+      <viewpoints />
+      <active id="-1" />
+      <device-preview />
+    </window>
+    <window class="dashboard" name="Network extract (offline)">
+      <viewpoints>
+        <viewpoint name="Shared research">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="-1" />
+      <device-preview />
+    </window>
+    <window class="worksheet" hidden="true" name="Shared research">
+      <cards>
+        <edge name="left">
+          <strip size="180">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="95">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+      <viewpoint>
+        <zoom type="entire-view" />
+      </viewpoint>
+    </window>
+  </windows>
+</workbook>

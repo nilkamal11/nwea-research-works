@@ -1,0 +1,439 @@
+{
+  "base_date": "2026-09-04",
+  "checked": "2026-12-16",
+  "total": 325,
+  "removed": [],
+  "works": [
+    {
+      "id": "99417",
+      "url": "https://www.nwea.org/research/publication/technical-appendix-to-which-schools-are-moving-the-needle-for-low-achieving-students-by-third-grade/",
+      "title": "Technical Appendix to Which schools are moving the needle for low-achieving students by third grade?",
+      "date": "2026-12-02",
+      "year": "2026",
+      "type": "Technical brief",
+      "types": [
+        "Technical brief"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Empowering educators",
+        "Growth",
+        "High-growth schools & practices"
+      ],
+      "product": "MAP Growth",
+      "center": "",
+      "authors": [
+        "Megan Kuhfeld",
+        "Karyn Lewis",
+        "Emily Morton"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Karyn Lewis",
+        "Emily Morton"
+      ],
+      "byline": "Megan Kuhfeld, Karyn Lewis, Emily Morton",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Tech-appendix_mobility_superstars_FINAL.pdf"
+    },
+    {
+      "id": "99416",
+      "url": "https://www.nwea.org/research/publication/which-schools-are-moving-the-needle-for-low-achieving-students-by-third-grade/",
+      "title": "Which schools are moving the needle for low-achieving students by third grade?",
+      "date": "2026-12-02",
+      "year": "2026",
+      "type": "Research brief",
+      "types": [
+        "Research brief"
+      ],
+      "cls": [
+        "Report / brief"
+      ],
+      "themes": [
+        "Empowering educators",
+        "Growth",
+        "High-growth schools & practices"
+      ],
+      "product": "MAP Growth",
+      "center": "",
+      "authors": [
+        "Megan Kuhfeld",
+        "Karyn Lewis",
+        "Emily Morton"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Karyn Lewis",
+        "Emily Morton"
+      ],
+      "byline": "Megan Kuhfeld, Karyn Lewis, Emily Morton",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/which-schools-are-moving-the-needle-for-lower-achieving-students-by-third-grade_NWEA_researchBrief-final.pdf"
+    },
+    {
+      "id": "45311",
+      "url": "https://www.nwea.org/research/publication/english-map-reading-fluency-technical-report/",
+      "title": "English MAP Reading Fluency technical report",
+      "date": "2026-11-24",
+      "year": "2026",
+      "type": "Technical report",
+      "types": [
+        "Technical report"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Computer adaptive testing",
+        "Reading & language arts",
+        "Test design"
+      ],
+      "product": "MAP Reading Fluency",
+      "center": "Measurement & Psychometrics",
+      "authors": [
+        "Fang Peng",
+        "Leslie Yudman",
+        "Carmen Hall"
+      ],
+      "nwea": [
+        "Fang Peng"
+      ],
+      "byline": "Fang Peng, Leslie Yudman, Carmen Hall",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/2026-English-MAP-Reading-Fluency-Technical-Report.pdf"
+    },
+    {
+      "id": "98828",
+      "url": "https://www.nwea.org/research/publication/technical-appendix-to-missing-at-the-top-lower-income-students-underrepresented-among-high-achievers/",
+      "title": "Technical Appendix to Missing at the Top: Lower-income Students Underrepresented Among High Achievers",
+      "date": "2026-10-28",
+      "year": "2026",
+      "type": "Technical brief",
+      "types": [
+        "Technical brief"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Advanced Learning",
+        "Empowering educators",
+        "Growth",
+        "Math & STEM"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Megan Kuhfeld",
+        "Scott Peters",
+        "Daniel Long"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Daniel Long"
+      ],
+      "byline": "Megan Kuhfeld, Scott Peters, Daniel Long",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Missing_from_top_tech_appendix_FINAL.pdf"
+    },
+    {
+      "id": "98825",
+      "url": "https://www.nwea.org/research/publication/missing-at-the-top-lower-income-students-underrepresented-among-high-achievers/",
+      "title": "Missing at the Top: Lower-income Students Underrepresented Among High Achievers",
+      "date": "2026-10-28",
+      "year": "2026",
+      "type": "Research brief",
+      "types": [
+        "Research brief"
+      ],
+      "cls": [
+        "Report / brief"
+      ],
+      "themes": [
+        "Advanced Learning",
+        "Empowering educators",
+        "Growth",
+        "Math & STEM"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Megan Kuhfeld",
+        "Scott Peters",
+        "Daniel Long"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Daniel Long"
+      ],
+      "byline": "Megan Kuhfeld, Scott Peters, Daniel Long",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Missing-at-the-top-lower-income-students-underrepresented-among-high-acheivers_NWEA_researchBrief.pdf"
+    },
+    {
+      "id": "98627",
+      "url": "https://www.nwea.org/research/publication/map-growth-course-specific-tests-technical-report-for-2024-2025/",
+      "title": "MAP Growth Course-Specific Tests Technical Report for 2024–2025",
+      "date": "2026-10-06",
+      "year": "2026",
+      "type": "Technical report",
+      "types": [
+        "Technical report"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Computer adaptive testing",
+        "Item response theory",
+        "Measurement & scaling",
+        "Test design"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Xueming (Sylvia) Li",
+        "Janice Johnson",
+        "Patrick Meyer"
+      ],
+      "nwea": [
+        "Xueming (Sylvia) Li",
+        "Patrick Meyer"
+      ],
+      "byline": "Xueming (Sylvia) Li, Janice Johnson, Patrick Meyer",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/MAP-Growth-Course-Specific-Technical-Report_2026.pdf"
+    },
+    {
+      "id": "98510",
+      "url": "https://www.nwea.org/research/publication/technical-appendix-the-power-of-connectedness-a-case-for-a-coherent-instructional-system-for-reading-and-science-improvement/",
+      "title": "Technical Appendix: The Power of Connectedness: A Case for a Coherent Instructional System for Reading and Science Improvement",
+      "date": "2026-10-05",
+      "year": "2026",
+      "type": "Technical brief",
+      "types": [
+        "Technical brief"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Empowering educators",
+        "Growth",
+        "Informing instruction",
+        "Math & STEM"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Susan Kowalski",
+        "Ayesha K. Hashim"
+      ],
+      "nwea": [
+        "Susan Kowalski",
+        "Ayesha K. Hashim"
+      ],
+      "byline": "Susan Kowalski, Ayesha K. Hashim",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Tech-Appendix-for-Bright-Spots-2026-FINAL.pdf"
+    },
+    {
+      "id": "98509",
+      "url": "https://www.nwea.org/research/publication/the-power-of-connectedness-a-case-for-a-coherent-instructional-system-for-reading-and-science-improvement/",
+      "title": "The Power of Connectedness: A Case for a Coherent Instructional System for Reading and Science Improvement",
+      "date": "2026-10-05",
+      "year": "2026",
+      "type": "Research brief",
+      "types": [
+        "Research brief"
+      ],
+      "cls": [
+        "Report / brief"
+      ],
+      "themes": [
+        "Empowering educators",
+        "Growth",
+        "Informing instruction",
+        "Math & STEM"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Susan Kowalski",
+        "Ayesha K. Hashim"
+      ],
+      "nwea": [
+        "Susan Kowalski",
+        "Ayesha K. Hashim"
+      ],
+      "byline": "Susan Kowalski, Ayesha K. Hashim",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/the-power-of-conectedness-a-case-for-a-coherent-instruction-system-for-reading-and-science-improvement_NWEA_researchBrief.pdf"
+    },
+    {
+      "id": "90837",
+      "url": "https://www.nwea.org/research/publication/user-guide-and-faq-map-growth-national-dashboard/",
+      "title": "User Guide and FAQ: MAP Growth National Dashboard",
+      "date": "2026-09-21",
+      "year": "2026",
+      "type": "Guide",
+      "types": [
+        "Guide"
+      ],
+      "cls": [
+        "Practitioner guide"
+      ],
+      "themes": [
+        "Growth"
+      ],
+      "product": "MAP Growth",
+      "center": "General",
+      "authors": [
+        "Emily Morton",
+        "Karyn Lewis",
+        "Megan Kuhfeld"
+      ],
+      "nwea": [
+        "Emily Morton",
+        "Karyn Lewis",
+        "Megan Kuhfeld"
+      ],
+      "byline": "Emily Morton, Karyn Lewis, Megan Kuhfeld",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/MAP-Growth-National-Dashboard-user-guide-and-FAQ_NWEA_guide.pdf"
+    },
+    {
+      "id": "90640",
+      "url": "https://www.nwea.org/research/publication/technical-appendix-map-growth-national-dashboard/",
+      "title": "Technical Appendix: MAP Growth National Dashboard",
+      "date": "2026-09-15",
+      "year": "2026",
+      "type": "Guide; Technical brief",
+      "types": [
+        "Guide",
+        "Technical brief"
+      ],
+      "cls": [
+        "Technical / psychometric",
+        "Practitioner guide"
+      ],
+      "themes": [
+        "Growth"
+      ],
+      "product": "MAP Growth",
+      "center": "",
+      "authors": [
+        "Karyn Lewis",
+        "Megan Kuhfeld"
+      ],
+      "nwea": [
+        "Karyn Lewis",
+        "Megan Kuhfeld"
+      ],
+      "byline": "Karyn Lewis, Megan Kuhfeld",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Dashboard-technical-brief-draft_2026.pdf"
+    },
+    {
+      "id": "98056",
+      "url": "https://www.nwea.org/research/publication/turning-a-corner-on-reading-map-growth-data-shows-reading-improvements-after-period-of-post-covid-stagnation/",
+      "title": "Turning a corner on reading: MAP Growth data shows reading improvements after period of post-COVID stagnation",
+      "date": "2026-09-14",
+      "year": "2026",
+      "type": "Trends snapshot",
+      "types": [
+        "Trends snapshot"
+      ],
+      "cls": [
+        "Report / brief"
+      ],
+      "themes": [
+        "COVID-19 & schools",
+        "Growth",
+        "Math & STEM",
+        "Reading & language arts"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Megan Kuhfeld",
+        "Karyn Lewis"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Karyn Lewis"
+      ],
+      "byline": "Megan Kuhfeld, Karyn Lewis",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/Turning-a-corner-in-reading-map-growth-data-shows-reading-improvements-after-period-of-post-covid-stagnation_NWEA_trendsSnapshot.pdf"
+    },
+    {
+      "id": "44822",
+      "url": "https://www.nwea.org/research/publication/mapping-the-road-to-college/",
+      "title": "NWEA College Explorer",
+      "date": "2026-09-11",
+      "year": "2026",
+      "type": "Data visualization",
+      "types": [
+        "Data visualization"
+      ],
+      "cls": [
+        "Blog / web"
+      ],
+      "themes": [
+        "College & career readiness",
+        "High school",
+        "Innovations in reporting & assessment"
+      ],
+      "product": "",
+      "center": "NWEA Research",
+      "authors": [
+        "Susan Kowalski"
+      ],
+      "nwea": [
+        "Susan Kowalski"
+      ],
+      "byline": "Susan Kowalski",
+      "editors": false,
+      "pdf": ""
+    },
+    {
+      "id": "97155",
+      "url": "https://www.nwea.org/research/publication/technical-appendix-for-getting-algebra-placement-right-expanding-opportunity-and-strengthening-preparation/",
+      "title": "Technical Appendix for “Getting Algebra Placement Right: Expanding Opportunity and Strengthening Preparation”",
+      "date": "2026-08-17",
+      "year": "2026",
+      "type": "Technical brief",
+      "types": [
+        "Technical brief"
+      ],
+      "cls": [
+        "Technical / psychometric"
+      ],
+      "themes": [
+        "Empowering educators",
+        "Growth",
+        "Informing instruction",
+        "Math & STEM",
+        "Middle school"
+      ],
+      "product": "MAP Growth",
+      "center": "NWEA Research",
+      "authors": [
+        "Megan Kuhfeld",
+        "Daniel Long",
+        "Scott J. Peters"
+      ],
+      "nwea": [
+        "Megan Kuhfeld",
+        "Daniel Long",
+        "Scott J. Peters"
+      ],
+      "byline": "Megan Kuhfeld, Daniel Long, Scott J. Peters",
+      "editors": false,
+      "pdf": "https://www.nwea.org/uploads/alg_timing_tech_appendix_v2.pdf"
+    }
+  ]
+}

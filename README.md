@@ -4,6 +4,12 @@
 
 I built this explorer to show how NWEA researchers collaborate and give readers a way to find the work behind each connection. The first view puts the network alongside the most recent publications. A reader interested in reading instruction can select **Reading & language arts**, choose a researcher or a connection and open the original publication on NWEA’s website.
 
+## R workflow and Tableau
+
+[View the workflow](workflow/) · [Open build.R](workflow/build.R) · [View the dashboard on Tableau Public](https://public.tableau.com/app/profile/nil.shah1406/viz/Nilkamal_Shah_NWEA_Research_Works/Researchexploreronline)
+
+I use [Python](scripts/refresh_library.py) to collect the catalog and bylines. In [R](workflow/build.R), I merge revisions, clean author lists and match publications to topics. I [check the coauthor counts](workflow/src/analysis.R) against the original records before I [prepare the Tableau tables](workflow/src/tableau.R). Each connection keeps the IDs of its publications, so readers can open the work the researchers shared.
+
 ## Reading the map
 
 The map starts with **RPP team**, the project's original 22-person NWEA roster. It is a saved selection from September 2026, not an official staff directory. Select **All contributors** to see the wider network. The minimum shared publication setting affects connections. Team members remain on the map even if none of their connections meet the threshold. The tables below the map list contributors and shared publications.

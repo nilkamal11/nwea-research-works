@@ -297,7 +297,11 @@ function draw(){
   const prev=focus;
   if(prev)focus=prev.id?nodes.find(n=>n.id===prev.id):links.find(l=>l.source===prev.source.id&&l.target===prev.target.id);
   const r=d3.scaleSqrt([1,Math.max(4,d3.max(nodes,n=>n.count))],[nodes.length>100?3.5:7,Math.min(W/20,23)]);
-  nodes.forEach(n=>n.r=r(n.count));
+  const rng=d3.randomLcg(layoutSeed);
+  nodes.forEach(n=>{
+    n.r=r(n.count);
+    if(layoutSeed){n.x=(rng()-.5)*310;n.y=(rng()-.5)*240}
+  });
   const sw=d3.scaleSqrt([1,Math.max(5,d3.max(links,l=>l.shared))],[nodes.length>100?.8:1.5,5]);
   const strength=nodes.length>100?1:.65;
   const sim=d3.forceSimulation(nodes).stop().randomSource(rng)

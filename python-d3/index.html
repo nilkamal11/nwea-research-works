@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore a dated NWEA research snapshot with Python data processing and interactive D3 visualizations.">
-  <title>NWEA Research Works · Python + D3</title>
+  <meta name="description" content="Explore NWEA research by contributor, topic, and year. Follow shared bylines back to the original research records.">
+  <title>NWEA Research Works</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./vendor/d3.v7.min.js"></script>
   <script defer src="./static-model.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./app.js?v=20261216"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to research explorer</a>
@@ -16,7 +16,7 @@
     <div class="header-inner">
       <div>
         <p class="eyebrow">RESEARCH CONNECTIONS / NWEA</p>
-        <h1>NWEA Research Works <span class="technology">Python + D3</span></h1>
+        <h1>NWEA Research Works</h1>
         <p class="subtitle">Follow the people, themes, and records behind the research.</p>
       </div>
       <nav class="header-links" aria-label="Project resources">
@@ -28,7 +28,7 @@
   </header>
 
   <main id="main" class="page-shell">
-    <div class="snapshot-line"><span id="mode-badge" class="mode-badge">Loading snapshot</span><span id="snapshot-note"></span></div>
+    <div class="snapshot-line" id="snapshot-note"></div>
     <div id="error-panel" class="error-panel" role="alert" hidden><p id="error-text"></p><button type="button" id="retry">Try again</button></div>
     <p id="load-status" class="load-status" role="status" aria-live="polite">Loading research records…</p>
     <div id="explorer" hidden>
@@ -101,7 +101,7 @@
       <section id="panel-themes" class="view-panel" aria-labelledby="themes-heading" hidden><div class="section-heading"><div><p class="eyebrow">TOPICS × PUBLICATION TYPES</p><h2 id="themes-heading">Theme matrix</h2></div></div><p class="section-intro">Select a cell to see its records. Row totals count each record once, even when it has multiple publication types.</p><div class="card"><div id="matrix" class="table-scroll"></div></div></section>
     </div>
 
-    <footer class="page-footer"><p><strong>About this collection.</strong> An independent exploration of a saved NWEA research-library snapshot. Shared credits describe the selected records; network positions are layout choices, not measures of scientific similarity.</p><p id="runtime-note">Python prepares the data and relationship index; D3 renders the interactive views.</p></footer>
+    <footer class="page-footer"><p><strong>About this collection.</strong> This independent project uses a snapshot of NWEA’s public research library. Lines connect names that share a byline. Distance on the map has no statistical meaning.</p></footer>
   </main>
 </body>
 </html>

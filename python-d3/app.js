@@ -113,11 +113,7 @@
       if (!Array.isArray(bootstrap.works) || !bootstrap.index) throw new Error('The research snapshot is incomplete.');
       configureFilters();
       const pulled = bootstrap.meta.pulled || bootstrap.meta.snapshot_date || 'undated';
-      $('mode-badge').textContent = mode === 'api' ? 'Python API' : 'Python-built snapshot';
       $('snapshot-note').textContent = `Saved ${pulled} · ${bootstrap.works.length.toLocaleString()} research-library entries · NWEA source metadata`;
-      $('runtime-note').textContent = mode === 'api'
-        ? 'Python serves the filtered records, counts, matrix, and graph through a local Flask API. D3 renders the visualizations.'
-        : 'Python builds the saved data and contributor relationship index. This GitHub Pages version filters those saved memberships in the browser; Python does not run on GitHub Pages.';
       $('explorer').hidden = false;
       writeFilters(currentFilters);
       await updateView();

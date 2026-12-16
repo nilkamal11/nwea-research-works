@@ -71,6 +71,7 @@ function openWorks(values){
   for(const [key,value] of Object.entries(values)){
     if(key==='year')$('y0').value=$('y1').value='';
     $(key).value=value;
+    if(key==='author' && value && !rosterNames.has(value))setScope(false);
   }
   focus=null;
   if(currentTab()!=='works')location.hash='works';
@@ -113,7 +114,7 @@ function matrix(){
   host.replaceChildren();
   if(!rows.length){host.append(el('p','No tagged publications match these filters.','empty'));return}
   const table=el('table'), head=table.createTHead().insertRow();
-  table.style.setProperty('--matrix-min',(260+types.length*71)+'px');
+  table.style.setProperty('--matrix-min',(250+types.length*57)+'px');
   function header(tr,button,scope){
     const th=el('th');th.scope=scope;th.append(button);tr.append(th);
   }
@@ -134,7 +135,7 @@ function matrix(){
       if(!count){cell.textContent='–';cell.style.color='#a8b7bc';return}
       const intensity=Math.sqrt(count/max);
       cell.style.background=d3.interpolateRgb('#edf6f6','#005c5d')(intensity);
-      cell.style.color=intensity>.56?'white':'#123747';
+      cell.style.color=intensity>.63?'white':'#123747';
       const button=control(count,()=>openWorks({theme,type}));
       button.title=theme+' · '+type+' · '+count;
       button.setAttribute('aria-label',button.title);cell.append(button);
@@ -343,6 +344,10 @@ function draw(){
     if(nodes.length>40 && placed.length>=Math.max(6,Math.round(W*H/26000)))break;
     const width=ctx.measureText(n.id).width+4, h=17;
     const candidates=[[n.x-width/2,n.y-n.r-h-2],[n.x-width/2,n.y+n.r+2],[n.x+n.r+4,n.y-h/2],[n.x-n.r-width-4,n.y-h/2]];
+    if(nodes.length<=40){
+      const pad=n.r+3;
+      candidates.push([n.x+pad,n.y-h-2],[n.x-pad-width,n.y-h-2],[n.x+pad,n.y+2],[n.x-pad-width,n.y+2]);
+    }
     for(const [x,y] of candidates){
       if(x<2||x+width>W-2||y<1||y+h>H-1)continue;
       if(boxes.some(([l,t,right,b])=>x<right&&x+width>l&&y<b&&y+h>t))continue;
@@ -379,7 +384,8 @@ function draw(){
     .on('end',()=>{repaint(focus)}));
   repaint=d=>{
     const active=l=>!d||(d.id?l.source===d||l.target===d:l===d);
-    const near=new Set(links.filter(active).flatMap(l=>[l.source,l.target]));
+    const near=d ? new Set(links.filter(active).flatMap(l=>[l.source,l.target])) : new Set(nodes);
+    if(d?.id)near.add(d);
     lines.attr('stroke',l=>d&&active(l)?'#246078':'#7898af')
       .attr('opacity',l=>!active(l)?.065:d?.91:Math.min(.79,.36+l.shared*.056));
     dots.attr('opacity',n=>near.has(n)?1:.18).attr('stroke',n=>d===n?'#132e43':'white').attr('stroke-width',n=>d===n?2.5:1.1);

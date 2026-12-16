@@ -16,6 +16,7 @@ TYPE_CLASSES = {
     "Book": "Book",
     "Presentation paper": "Conference paper",
     "Working paper": "Working paper / preprint",
+    "Trends snapshot": "Report / brief",
     "Research brief": "Report / brief",
     "Research report": "Report / brief",
     "White paper": "Report / brief",

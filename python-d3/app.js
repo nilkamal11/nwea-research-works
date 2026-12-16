@@ -1,512 +1,270 @@
-(function () {
-  'use strict';
-
-  const $ = id => document.getElementById(id);
-  const mode = document.documentElement.dataset.mode === 'api' ? 'api' : 'static';
-  const model = window.NWEASnapshot;
-  const tabs = ['network', 'works', 'counts', 'themes'];
-  const filterNames = ['q', 'cls', 'type', 'theme', 'author', 'y0', 'y1', 'pdf', 'roster_only', 'min_shared'];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let bootstrap;
-  let currentView;
-  let currentFilters = model.normalizeFilters();
-  let activeTab = 'network';
-  let requestSequence = 0;
-  let controller;
-  let searchTimer;
-  let simulation;
-  let graphZoom;
-  let graphSvg;
-  let graphPaused = reducedMotion;
-  let worksLimit = 25;
-  let pairsLimit = 30;
-  let renderedTab = '';
-
-  function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = String(text);
-    return node;
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const api = document.documentElement.dataset.mode === 'api';
+const fmt = d => new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const el = (tag,text,cls) => {
+  const e=document.createElement(tag);
+  if(text!=null)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+};
+const link = (label,url) => {
+  const e=el('a',label);
+  if(/^https?:\/\//i.test(url)){e.href=url;e.target='_blank';e.rel='noopener noreferrer'}
+  return e;
+};
+const latest = (a,b) => b.date.localeCompare(a.date) ||
+  Number(/^technical appendix/i.test(a.title))-Number(/^technical appendix/i.test(b.title)) ||
+  Number(b.id)-Number(a.id);
+const currentTab = () => ({'#counts':'themes','#themes':'themes','#works':'works'}[location.hash] || 'network');
+const get = async url => {
+  const response=await fetch(url,{cache:'no-cache'});
+  if(!response.ok)throw Error('Unable to read '+url);
+  return response.json();
+};
+let library, view, focus, pageSize=18, generation=0, timer, fitNet, zoomBy, repaint;
+let paperById;
+const empty = () => el('p','No publications match these filters.','empty');
+const areaMap=[
+  ['Growth','Seasonal learning patterns & summer loss','Math & STEM','Reading & language arts','Early learning','Advanced Learning','Learning standards & alignment'],
+  ['Measurement & scaling','Innovations in reporting & assessment','Computer adaptive testing','Item response theory','Test design','Growth modeling','Assessment','Assessments in Spanish'],
+  ['COVID-19 & schools','School & test engagement','Empowering educators','Student growth & accountability policies','Social-emotional learning','High-growth schools & practices','Informing instruction','Middle school','High school','Guidance','School leadership'],
+  ['Equity','Accessibility','English Language Learners','College & career readiness']
+];
+function areaFor(n){
+  const counts=[0,0,0,0,0];
+  for(const id of n.record_ids){
+    const groups=new Set(paperById.get(id).themes.map(t=>areaMap.findIndex(group=>group.includes(t))));
+    if(!groups.size) groups.add(-1);
+    for(const i of groups)counts[i<0?4:i]++;
   }
-
-  function safeUrl(value) {
-    try {
-      const parsed = new URL(value);
-      return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : null;
-    } catch (_) { return null; }
+  return counts.indexOf(Math.max(...counts));
+}
+function params(){
+  return {q:$('q').value.trim(), theme:$('theme').value,type:$('type').value,author:$('author').value,
+    y0:$('year').value, y1:$('year').value, roster_only:false};
+}
+function fail(e){
+  console.error(e);
+  $('status').hidden=false;
+  $('status').textContent='The library could not load. Reopen the page or use the NWEA Research Library link below.';
+}
+async function refresh(){
+  const request=++generation;
+  try {
+    const filters=params();
+    const response=api?await get('./api/view?'+new URLSearchParams(filters)):NWEASnapshot.deriveView(library,filters);
+    if(request!==generation)return;
+    view=response;focus=null;pageSize=18;
+    $('status').hidden=true;
+    show();
+  }catch(e){if(request===generation)fail(e)}
+}
+function drill(field,value){
+  $(field).value=value;
+  if(currentTab()!=='network')location.hash='network';
+  refresh();
+}
+function article(w,small){
+  const row=el('article');
+  const meta=el('div',null,'metadata');
+  const date=el('time',fmt(w.date));date.dateTime=w.date;
+  meta.append(el('span',w.types.join(' · ')),date);
+  const title=el('h3');title.append(link(w.title,w.url));row.append(meta,title);
+  row.append(el('p',w.byline?(w.editors?'Editors · ':'')+w.byline:''));
+  const topics=el('div');
+  for(const t of w.themes.slice(0,small?2:undefined)){
+    const b=el('button',t);b.onclick=()=>drill('theme',t);topics.append(b);
   }
-
-  function sourceLink(label, url) {
-    const href = safeUrl(url);
-    if (!href) return element('span', '', label);
-    const link = element('a', '', label);
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    return link;
+  if(!small && w.pdf)topics.append(link('PDF ↗',w.pdf));
+  row.append(topics);
+  return row;
+}
+function selection(){
+  if(!focus)return view.works;
+  const ids=new Set(focus.record_ids);
+  return view.works.filter(w=>ids.has(w.id));
+}
+function readList(){
+  const works=selection().slice().sort(latest);
+  $('feedTitle').textContent=focus?.source?'Shared publications':'Latest publications';
+  $('feedCount').textContent=works.length;
+  $('selection').hidden=!focus;
+  $('selection').firstElementChild.textContent=focus?.id || (focus?focus.source.id+' & '+focus.target.id:'');
+  $('feed').replaceChildren(...works.slice(0,10).map(w=>article(w,true)));
+  if(!works.length)$('feed').append(empty());
+  $('feed').scrollTop=0;
+  $('all').textContent='View '+(focus?'selected':'all')+' publications →';
+}
+function selectNode(d){
+  focus=focus===d?null:d;
+  paintFocus();
+  if(focus && window.innerWidth<=820)$('feedTitle').scrollIntoView({block:'nearest'});
+}
+function paintFocus(){
+  repaint?.(focus);
+  readList();
+}
+function renderLibrary(){
+  let works=selection().filter(w=>!$('pdf').checked||w.pdf);
+  const order=$('order').value;
+  works.sort(order==='title'?(a,b)=>a.title.localeCompare(b.title):order==='old'?(a,b)=>latest(b,a):latest);
+  $('number').textContent=works.length;
+  const list=$('workList');list.replaceChildren();
+  if(focus){
+    const unset=el('button',(focus.id || focus.source.id+' & '+focus.target.id)+'  ×');
+    unset.onclick=()=>{focus=null;renderLibrary()};
+    list.append(unset);
   }
-
-  function appendOption(select, value, label) {
-    const option = element('option', '', label || value);
-    option.value = value;
-    select.appendChild(option);
-  }
-
-  function readFilters() {
-    const values = {};
-    filterNames.forEach(name => {
-      const input = $(name);
-      values[name] = input.type === 'checkbox' ? input.checked : input.value;
-    });
-    return model.normalizeFilters(values);
-  }
-
-  function writeFilters(values) {
-    currentFilters = model.normalizeFilters(values);
-    filterNames.forEach(name => {
-      const input = $(name);
-      if (input.type === 'checkbox') input.checked = currentFilters[name];
-      else input.value = currentFilters[name];
-    });
-  }
-
-  function configureFilters() {
-    const allCounts = bootstrap.default_view.counts;
-    const classCounts = new Map(allCounts.classes.map(item => [item.label, item.count]));
-    const classes = [...(bootstrap.meta.classOrder || []), ...allCounts.classes.map(item => item.label)];
-    [...new Set(classes)].filter(label => classCounts.has(label))
-      .forEach(label => appendOption($('cls'), label, `${label} (${classCounts.get(label)})`));
-    allCounts.themes.forEach(item => appendOption($('theme'), item.label, `${item.label} (${item.count})`));
-    allCounts.contributors.forEach(item => appendOption($('author'), item.label, `${item.label} (${item.count})`));
-    allCounts.types.forEach(item => appendOption($('type'), item.label, `${item.label} (${item.count})`));
-    allCounts.years.forEach(item => {
-      appendOption($('y0'), item.label);
-      appendOption($('y1'), item.label);
-    });
-  }
-
-  async function fetchJson(url, signal) {
-    const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-    if (!response.ok) {
-      let explanation = `The data request returned HTTP ${response.status}.`;
-      try {
-        const detail = await response.json();
-        if (typeof detail.error === 'string') explanation = detail.error;
-      } catch (_) { /* Non-JSON errors retain the HTTP status message. */ }
-      throw new Error(explanation);
+  list.append(...works.slice(0,pageSize).map(w=>article(w,false)));
+  if(!works.length)list.append(empty());
+  $('more').hidden=works.length<=pageSize;
+}
+function topics(){
+  for(const [part,key,filter] of [['topics','themes','theme'],['types','types','type'],['years','years','year']]){
+    const target=$(part), data=view.counts[key].slice();
+    const max=Math.max(...data.map(v=>v.count));
+    if(part==='years')data.reverse();
+    target.replaceChildren();
+    for(const v of data){
+      const item=el('button',v.label,'bar'),slot=el('div'),bar=el('i');
+      bar.style.display='block';bar.style.width=(100*v.count/max)+'%';
+      slot.append(bar);item.append(slot,el('span',v.count));item.onclick=()=>drill(filter,v.label);
+      target.append(item);
     }
-    return response.json();
+    if(!data.length)target.append(empty());
   }
-
-  function showError(error) {
-    $('error-text').textContent = `${error.message || 'The data could not be loaded.'} Try again, or open the build guide for local setup instructions.`;
-    $('error-panel').hidden = false;
-    $('load-status').textContent = 'The requested selection could not be loaded.';
+}
+function show(){
+  if(!view)return;
+  const tab=currentTab();
+  for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==tab;
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
-
-  async function load() {
-    $('error-panel').hidden = true;
-    $('load-status').textContent = 'Loading research records…';
-    try {
-      if (!window.d3) throw new Error('The local D3 library could not be loaded.');
-      bootstrap = await fetchJson(mode === 'api' ? './api/bootstrap' : './data.json');
-      if (!Array.isArray(bootstrap.works) || !bootstrap.index) throw new Error('The research snapshot is incomplete.');
-      configureFilters();
-      const pulled = bootstrap.meta.pulled || bootstrap.meta.snapshot_date || 'undated';
-      $('snapshot-note').textContent = `Saved ${pulled} · ${bootstrap.works.length.toLocaleString()} research-library entries · NWEA source metadata`;
-      $('explorer').hidden = false;
-      writeFilters(currentFilters);
-      await updateView();
-    } catch (error) { showError(error); }
+  if(tab==='network'){draw();readList()}else if(tab==='works')renderLibrary();else topics();
+}
+function draw(){
+  const svg=d3.select('#net'),{width:W,height:H}=$('net').getBoundingClientRect();
+  if(!W||!H)return;
+  svg.selectAll('*').remove();svg.on('.zoom',null);$('tip').hidden=true;
+  const links=view.graph.links.filter(l=>l.source!=='NWEA'&&l.target!=='NWEA').map(l=>({...l}));
+  const connected=new Set(links.flatMap(l=>[l.source,l.target]));
+  const nodes=view.graph.nodes.filter(n=>connected.has(n.id)).map(n=>({...n,area:areaFor(n)}));
+  $('totals').textContent=nodes.length+' contributors · '+links.length+' connections';
+  $('noLinks').hidden=!!nodes.length;
+  for(const key of ['minus','plus','fit'])$(key).disabled=!nodes.length;
+  if(!nodes.length){
+    $('noLinks').textContent=view.works.length?'No shared credits for this selection. See the publication list for individual works.':'No publications match these filters.';
+    repaint=fitNet=zoomBy=null;return;
   }
-
-  async function updateView() {
-    if (!bootstrap) return;
-    const sequence = ++requestSequence;
-    if (controller) controller.abort();
-    controller = new AbortController();
-    currentFilters = readFilters();
-    $('error-panel').hidden = true;
-    $('load-status').textContent = 'Updating selection…';
-    $('explorer').setAttribute('aria-busy', 'true');
-    try {
-      if (currentFilters.y0 && currentFilters.y1 && currentFilters.y0 > currentFilters.y1) {
-        throw new Error('The first posted year must not be after the last posted year.');
-      }
-      let view;
-      if (mode === 'api') {
-        const params = new URLSearchParams();
-        Object.entries(currentFilters).forEach(([key, value]) => params.set(key, String(value)));
-        view = await fetchJson(`./api/view?${params}`, controller.signal);
-      } else {
-        view = model.deriveView(bootstrap, currentFilters);
-      }
-      if (sequence !== requestSequence) return;
-      currentView = view;
-      worksLimit = 25;
-      pairsLimit = 30;
-      $('pair-detail').hidden = true;
-      renderedTab = '';
-      renderSummary();
-      setTabFromHash();
-      $('load-status').textContent = `${view.summary.records.toLocaleString()} records in the current selection.`;
-    } catch (error) {
-      if (error.name !== 'AbortError' && sequence === requestSequence) showError(error);
-    } finally {
-      if (sequence === requestSequence) $('explorer').removeAttribute('aria-busy');
-    }
-  }
-
-  function renderSummary() {
-    const summary = currentView.summary;
-    $('stat-records').textContent = summary.records.toLocaleString();
-    $('stat-contributors').textContent = summary.contributors.toLocaleString();
-    $('stat-roster').textContent = summary.roster_contributors.toLocaleString();
-    $('stat-bylines').textContent = summary.bylines.toLocaleString();
-    $('stat-pdfs').textContent = summary.pdfs.toLocaleString();
-    const descriptions = [];
-    if (currentFilters.q) descriptions.push(`search “${currentFilters.q}”`);
-    ['cls', 'type', 'theme', 'author'].forEach(name => {
-      if (currentFilters[name]) descriptions.push(currentFilters[name]);
-    });
-    if (currentFilters.y0 || currentFilters.y1) descriptions.push(`${currentFilters.y0 || 'earliest'}–${currentFilters.y1 || 'latest'} posted years`);
-    if (currentFilters.pdf) descriptions.push('PDF available');
-    $('scope-note').textContent = descriptions.length
-      ? `${summary.records} of ${bootstrap.works.length} saved records · ${descriptions.join(' · ')}`
-      : `All ${bootstrap.works.length} saved records. Roster and shared-record controls apply only to the network.`;
-  }
-
-  function setTabFromHash() {
-    const hash = location.hash.slice(1).toLowerCase();
-    const next = tabs.includes(hash) ? hash : hash === 'collabs' ? 'network' : 'network';
-    activeTab = next;
-    tabs.forEach(tab => {
-      $(`panel-${tab}`).hidden = tab !== next;
-      const link = document.querySelector(`[data-tab="${tab}"]`);
-      if (tab === next) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
-    if (simulation && next !== 'network') simulation.stop();
-    if (!currentView || renderedTab === next) return;
-    if (next === 'network') renderNetwork();
-    if (next === 'works') renderWorks();
-    if (next === 'counts') renderCounts();
-    if (next === 'themes') renderMatrix();
-    renderedTab = next;
-  }
-
-  function drilldown(overrides) {
-    writeFilters({ ...currentFilters, ...overrides });
-    if (location.hash !== '#works') history.pushState(null, '', '#works');
-    updateView();
-  }
-
-  function renderRecord(work) {
-    const card = element('article', 'record-card');
-    const heading = element('h3');
-    heading.appendChild(sourceLink(work.title, work.url));
-    card.appendChild(heading);
-    const byline = work.byline ? `${work.editors ? 'Edited by ' : ''}${work.byline}` : 'No byline saved for this record';
-    card.appendChild(element('p', '', byline));
-    const meta = element('div', 'record-meta');
-    meta.appendChild(element('span', '', `Posted ${work.date || work.year || 'date unavailable'}`));
-    work.types.forEach(type => meta.appendChild(element('span', 'tag', type)));
-    if (safeUrl(work.pdf)) meta.appendChild(sourceLink('Open PDF ↗', work.pdf));
-    card.appendChild(meta);
-    if (work.themes.length) {
-      const themeLine = element('p', 'record-themes', work.themes.join(' · '));
-      themeLine.style.marginTop = '10px';
-      themeLine.style.marginBottom = '0';
-      card.appendChild(themeLine);
-    }
-    return card;
-  }
-
-  function renderWorks() {
-    $('works-list').replaceChildren();
-    $('works-count').textContent = `${currentView.works.length} records`;
-    currentView.works.slice(0, worksLimit).forEach(work => $('works-list').appendChild(renderRecord(work)));
-    if (!currentView.works.length) $('works-list').appendChild(element('p', 'empty-list', 'No records match this selection. Try clearing a filter.'));
-    $('more-works').hidden = currentView.works.length <= worksLimit;
-    $('more-works').textContent = `Show more records (${Math.min(worksLimit, currentView.works.length)} of ${currentView.works.length})`;
-  }
-
-  function renderContributorTable() {
-    const body = $('contributors-body');
-    body.replaceChildren();
-    currentView.graph.nodes.forEach(node => {
-      const row = element('tr');
-      const nameCell = element('td');
-      const button = element('button', '', node.id);
-      button.type = 'button';
-      button.addEventListener('click', () => drilldown({ author: node.id }));
-      nameCell.appendChild(button);
-      row.append(nameCell, element('td', '', node.count), element('td', '', node.roster ? 'Yes' : 'No match'));
-      body.appendChild(row);
-    });
-    $('contributor-table-count').textContent = `${currentView.graph.nodes.length} names`;
-    if (!currentView.graph.nodes.length) {
-      const row = element('tr');
-      const cell = element('td', '', 'No contributors in this network view.');
-      cell.colSpan = 3;
-      row.appendChild(cell);
-      body.appendChild(row);
+  const prev=focus;
+  if(prev)focus=prev.id?nodes.find(n=>n.id===prev.id):links.find(l=>l.source===prev.source.id&&l.target===prev.target.id);
+  const r=d3.scaleSqrt([1,Math.max(4,d3.max(nodes,n=>n.count))],[nodes.length>100?3.5:5.5,Math.min(W/23,21)]);
+  nodes.forEach(n=>n.r=r(n.count));
+  const sw=d3.scaleSqrt([1,Math.max(5,d3.max(links,l=>l.shared))],[nodes.length>100?.8:1.5,5]);
+  const strength=nodes.length>100?1:.65;
+  const sim=d3.forceSimulation(nodes).stop()
+    .force('link',d3.forceLink(links).id(n=>n.id).distance(l=>35+l.source.r+l.target.r+12/Math.sqrt(l.shared)).strength(l=>Math.min(.66,.15+.085*l.shared)))
+    .force('repel',d3.forceManyBody().strength(n=>-strength*(33+n.r*6)))
+    .force('x',d3.forceX(0).strength(.026))
+    .force('y',d3.forceY(0).strength(.026*Math.max(1,W/H)))
+    .force('space',d3.forceCollide(n=>n.r+4).iterations(2));
+  sim.tick(205);
+  const range=(axis,span,pad)=>d3.scaleLinear(d3.extent(nodes,n=>n[axis]),[pad,span-pad]);
+  const sx=range('x',W,Math.min(62,W*.1)),sy=range('y',H,Math.min(39,H*.12));
+  nodes.forEach(n=>{n.x=sx(n.x);n.y=sy(n.y);n.vx=0;n.vy=0});
+  d3.forceSimulation(nodes).stop().force('collide',d3.forceCollide(n=>n.r+2).iterations(4)).tick(16);
+  const stage=svg.append('g');
+  const zoom=d3.zoom().scaleExtent([.6,6]).on('zoom',e=>{stage.attr('transform',e.transform);$('tip').hidden=true});
+  svg.call(zoom).call(zoom.transform,d3.zoomIdentity).on('dblclick.zoom',null);
+  fitNet=()=>svg.call(zoom.transform,d3.zoomIdentity);
+  zoomBy=k=>svg.call(zoom.scaleBy,k);
+  const segment=s=>s.attr('x1',l=>l.source.x).attr('x2',l=>l.target.x).attr('y1',l=>l.source.y).attr('y2',l=>l.target.y);
+  const lines=stage.append('g').selectAll('line').data(links).join('line').call(segment)
+    .attr('stroke-linecap','round').attr('stroke-width',l=>sw(l.shared));
+  const hits=stage.append('g').selectAll('line').data(links).join('line').call(segment)
+    .attr('stroke','transparent').attr('stroke-width',9).attr('class','hit');
+  const labelFor=d=>d.id?d.id+' · '+d.count+' publication'+(d.count===1?'':'s'):
+    d.source.id+' & '+d.target.id+' · '+d.shared+' shared publication'+(d.shared===1?'':'s');
+  const dots=stage.append('g').selectAll('circle').data(nodes).join('circle')
+    .attr('cx',n=>n.x).attr('cy',n=>n.y).attr('r',n=>n.r).attr('fill',n=>'var(--c'+(n.area+1)+')')
+    .attr('tabindex',0).attr('role','button').attr('aria-label',labelFor);
+  const labels=stage.append('g');
+  const boxes=nodes.map(n=>[n.x-n.r,n.y-n.r,n.x+n.r,n.y+n.r]);
+  const ctx=document.createElement('canvas').getContext('2d');
+  ctx.font='600 12px "Segoe UI", Arial, sans-serif';
+  const placed=[];
+  for(const n of nodes){
+    if(placed.length>=Math.max(4,Math.round(W*H/26000)))break;
+    const width=ctx.measureText(n.id).width+4, h=17;
+    const candidates=[[n.x-width/2,n.y-n.r-h-2],[n.x-width/2,n.y+n.r+2],[n.x+n.r+4,n.y-h/2],[n.x-n.r-width-4,n.y-h/2]];
+    for(const [x,y] of candidates){
+      if(x<2||x+width>W-2||y<1||y+h>H-1)continue;
+      if(boxes.some(([l,t,right,b])=>x<right&&x+width>l&&y<b&&y+h>t))continue;
+      boxes.push([x-4,y-2,x+width+4,y+h+2]);placed.push({n,x:x+2,y:y+13});break;
     }
   }
-
-  function showPair(link) {
-    const ids = new Set(link.record_ids.map(String));
-    $('pair-heading').textContent = `${link.source} + ${link.target} · ${link.shared} shared records`;
-    $('pair-records').replaceChildren();
-    currentView.works.filter(work => ids.has(String(work.id))).forEach(work => $('pair-records').appendChild(renderRecord(work)));
-    $('pair-detail').hidden = false;
-    $('pair-detail').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  const text=labels.selectAll('text').data(placed).join('text').attr('x',p=>p.x).attr('y',p=>p.y).text(p=>p.n.id);
+  repaint=d=>{
+    const active=l=>!d||(d.id?l.source===d||l.target===d:l===d);
+    const near=new Set(links.filter(active).flatMap(l=>[l.source,l.target]));
+    lines.attr('stroke',l=>d&&active(l)?'#246078':'#7898af')
+      .attr('opacity',l=>!active(l)?.065:d?.91:Math.min(.79,.36+l.shared*.056));
+    dots.attr('opacity',n=>near.has(n)?1:.18).attr('stroke',n=>d===n?'#132e43':'white').attr('stroke-width',n=>d===n?2.5:1.1);
+    text.attr('opacity',p=>near.has(p.n)?1:.12);
+  };
+  repaint(focus);
+  function hover(ev,d){
+    repaint(d);
+    const tip=$('tip');tip.hidden=false;tip.textContent=labelFor(d);
+    const [x,y]=ev.type==='focus'?[d.x,d.y]:d3.pointer(ev,$('net'));
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+12))+'px';
+    tip.style.top=Math.max(0,Math.min(H-tip.offsetHeight,y-42))+'px';
   }
-
-  function renderPairTable() {
-    const body = $('pairs-body');
-    body.replaceChildren();
-    currentView.graph.links.slice(0, pairsLimit).forEach(link => {
-      const row = element('tr');
-      const names = element('td');
-      const button = element('button', '', `${link.source} + ${link.target}`);
-      button.type = 'button';
-      button.addEventListener('click', () => showPair(link));
-      names.appendChild(button);
-      row.append(names, element('td', '', link.shared));
-      body.appendChild(row);
-    });
-    $('pair-table-count').textContent = `${currentView.graph.links.length} pairs`;
-    $('more-pairs').hidden = currentView.graph.links.length <= pairsLimit;
-    if (!currentView.graph.links.length) {
-      const row = element('tr');
-      const cell = element('td', '', 'No pairs meet this selection and shared-record threshold.');
-      cell.colSpan = 2;
-      row.appendChild(cell);
-      body.appendChild(row);
-    }
+  const leave=()=>{$('tip').hidden=true;repaint(focus)};
+  for(const s of [hits,dots]){
+    s.on('pointerenter',hover).on('pointerleave',leave)
+      .on('click',(ev,d)=>{ev.stopPropagation();$('tip').hidden=true;selectNode(d)});
   }
-
-  function renderNetwork() {
-    if (simulation) simulation.stop();
-    $('graph-tooltip').hidden = true;
-    const { graph } = currentView;
-    $('graph-summary').textContent = `${graph.nodes.length} contributors · ${graph.links.length} pairs`;
-    $('isolate-note').textContent = `${graph.isolated} contributor${graph.isolated === 1 ? ' has' : 's have'} no visible pair at this threshold. Those contributors remain in the view.`;
-    $('network-empty').hidden = graph.nodes.length > 0;
-    renderContributorTable();
-    renderPairTable();
-    graphSvg = d3.select('#network');
-    graphSvg.selectAll('g').remove();
-    const scene = graphSvg.append('g');
-    graphZoom = d3.zoom().scaleExtent([0.35, 5]).on('zoom', event => scene.attr('transform', event.transform));
-    graphSvg.call(graphZoom).on('dblclick.zoom', null);
-    graphSvg.call(graphZoom.transform, d3.zoomIdentity);
-    if (!graph.nodes.length) return;
-
-    // D3 forceLink replaces endpoint IDs with node objects. Clone the DTO first.
-    const nodes = graph.nodes.map(node => ({ ...node }));
-    const links = graph.links.map(link => ({ ...link }));
-    const radius = d3.scaleSqrt().domain([0, d3.max(nodes, node => node.count) || 1]).range([5, 28]);
-    const edgeWidth = d3.scaleSqrt().domain([1, d3.max(links, link => link.shared) || 1]).range([0.8, 6]);
-    const linkSelection = scene.append('g').attr('aria-hidden', 'true').selectAll('line')
-      .data(links, link => `${link.source}\u0000${link.target}`).join('line')
-      .attr('class', 'network-link').attr('stroke-width', link => edgeWidth(link.shared));
-    const nodeSelection = scene.append('g').selectAll('g')
-      .data(nodes, node => node.id).join('g')
-      .attr('class', 'network-node').attr('role', 'button').attr('tabindex', 0)
-      .attr('aria-label', node => `${node.id}, ${node.count} records. Open records.`);
-    nodeSelection.append('circle').attr('r', node => radius(node.count))
-      .attr('fill', node => node.roster ? '#2866b8' : '#be852d');
-    nodeSelection.append('text').attr('text-anchor', 'middle')
-      .attr('dy', node => radius(node.count) + 14)
-      .text(node => nodes.length <= 35 || node.count >= 4 ? node.id : '');
-    nodeSelection.append('title').text(node => `${node.id} · ${node.count} records`);
-
-    const neighbors = new Map(nodes.map(node => [node.id, new Set([node.id])]));
-    links.forEach(link => {
-      neighbors.get(link.source).add(link.target);
-      neighbors.get(link.target).add(link.source);
-    });
-    function highlight(node, event) {
-      const connected = neighbors.get(node.id);
-      nodeSelection.attr('opacity', item => connected.has(item.id) ? 1 : 0.17);
-      linkSelection.attr('stroke-opacity', link => link.source.id === node.id || link.target.id === node.id ? 0.8 : 0.06);
-      const tooltip = $('graph-tooltip');
-      tooltip.textContent = `${node.id} · ${node.count} records · ${connected.size - 1} visible connections`;
-      tooltip.hidden = false;
-      const bounds = $('network').getBoundingClientRect();
-      const x = event && typeof event.clientX === 'number' && event.clientX ? event.clientX - bounds.left : bounds.width / 2;
-      const y = event && typeof event.clientY === 'number' && event.clientY ? event.clientY - bounds.top : 35;
-      tooltip.style.left = `${Math.max(9, Math.min(bounds.width - 240, x + 12))}px`;
-      tooltip.style.top = `${Math.max(9, Math.min(bounds.height - 65, y + 12))}px`;
-    }
-    function unhighlight() {
-      nodeSelection.attr('opacity', 1);
-      linkSelection.attr('stroke-opacity', 0.25);
-      $('graph-tooltip').hidden = true;
-    }
-    nodeSelection.on('mouseenter focus', (event, node) => highlight(node, event))
-      .on('mouseleave blur', unhighlight)
-      .on('click', (event, node) => { if (!event.defaultPrevented) drilldown({ author: node.id }); })
-      .on('keydown', (event, node) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          drilldown({ author: node.id });
-        }
-      });
-    simulation = d3.forceSimulation(nodes)
-      .force('link', d3.forceLink(links).id(node => node.id).distance(105).strength(0.12))
-      .force('charge', d3.forceManyBody().strength(nodes.length > 80 ? -110 : -290))
-      .force('collide', d3.forceCollide().radius(node => radius(node.count) + 13).iterations(2))
-      .force('center', d3.forceCenter(500, 275))
-      .force('x', d3.forceX(500).strength(0.025))
-      .force('y', d3.forceY(275).strength(0.04))
-      .alphaDecay(0.035);
-
-    function tick() {
-      nodes.forEach(node => {
-        const padding = radius(node.count) + 22;
-        node.x = Math.max(padding, Math.min(1000 - padding, node.x));
-        node.y = Math.max(padding, Math.min(535 - padding, node.y));
-      });
-      linkSelection.attr('x1', link => link.source.x).attr('y1', link => link.source.y)
-        .attr('x2', link => link.target.x).attr('y2', link => link.target.y);
-      nodeSelection.attr('transform', node => `translate(${node.x},${node.y})`);
-      nodeSelection.select('text').attr('text-anchor', node => {
-        if (node.x < 110) return 'start';
-        if (node.x > 890) return 'end';
-        return 'middle';
-      });
-    }
-    simulation.on('tick', tick);
-    nodeSelection.call(d3.drag()
-      .on('start', (event, node) => {
-        if (!event.active && !graphPaused) simulation.alphaTarget(0.15).restart();
-        node.fx = node.x; node.fy = node.y;
-      })
-      .on('drag', (event, node) => {
-        node.fx = event.x; node.fy = event.y;
-        node.x = event.x; node.y = event.y;
-        tick();
-      })
-      .on('end', (event, node) => {
-        if (!event.active) simulation.alphaTarget(0);
-        if (!graphPaused) { node.fx = null; node.fy = null; }
-      }));
-    if (graphPaused) {
-      simulation.stop();
-      for (let i = 0; i < 160; i += 1) simulation.tick();
-      tick();
-    }
-    $('pause-motion').textContent = graphPaused ? 'Resume motion' : 'Pause motion';
-  }
-
-  function renderBarChart(targetId, data, filterKey) {
-    const container = $(targetId);
-    container.replaceChildren();
-    if (!data.length) {
-      container.appendChild(element('p', 'small', 'No records in this selection.'));
-      return;
-    }
-    const width = 550;
-    const rowHeight = 48;
-    const scale = d3.scaleLinear().domain([0, d3.max(data, item => item.count)]).range([0, width - 52]);
-    const svg = d3.select(container).append('svg')
-      .attr('viewBox', `0 0 ${width} ${rowHeight * data.length}`)
-      .attr('role', 'group').attr('aria-label', `${filterKey} counts. Select a bar to open matching records.`);
-    const rows = svg.selectAll('g').data(data, item => item.label).join('g')
-      .attr('class', 'chart-row').attr('transform', (_, index) => `translate(0,${index * rowHeight})`)
-      .attr('role', 'button').attr('tabindex', 0)
-      .attr('aria-label', item => `${item.label}: ${item.count} records. Open records.`);
-    rows.append('rect').attr('width', width).attr('height', rowHeight - 3).attr('fill', 'transparent');
-    rows.append('text').attr('class', 'bar-label').attr('x', 0).attr('y', 13).text(item => item.label);
-    rows.append('rect').attr('class', 'bar').attr('x', 0).attr('y', 21).attr('height', 14).attr('rx', 3)
-      .attr('width', item => scale(item.count));
-    rows.append('text').attr('class', 'bar-number').attr('x', item => scale(item.count) + 8).attr('y', 32).text(item => item.count);
-    function choose(item) {
-      const filters = filterKey === 'year' ? { y0: item.label, y1: item.label } : { [filterKey]: item.label };
-      drilldown(filters);
-    }
-    rows.on('click', (_, item) => choose(item)).on('keydown', (event, item) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(item); }
-    });
-  }
-
-  function renderCounts() {
-    renderBarChart('chart-classes', currentView.counts.classes, 'cls');
-    renderBarChart('chart-themes', currentView.counts.themes, 'theme');
-    renderBarChart('chart-years', currentView.counts.years, 'year');
-    renderBarChart('chart-types', currentView.counts.types, 'type');
-  }
-
-  function renderMatrix() {
-    const container = $('matrix');
-    container.replaceChildren();
-    const { matrix } = currentView;
-    if (!matrix.rows.length) {
-      container.appendChild(element('p', 'small', 'No research themes in this selection.'));
-      return;
-    }
-    const maximum = d3.max(matrix.rows.flatMap(row => row.cells)) || 1;
-    const color = d3.scaleSequential(d3.interpolateBlues).domain([0, maximum * 1.15]);
-    const table = d3.select(container).append('table').attr('class', 'matrix-table');
-    table.append('caption').attr('class', 'sr-only').text('Research themes by publication type, with unique-record row totals.');
-    const headings = ['Research theme', ...matrix.types, 'Unique records'];
-    table.append('thead').append('tr').selectAll('th').data(headings).join('th').attr('scope', 'col').text(value => value);
-    const rows = table.append('tbody').selectAll('tr').data(matrix.rows, row => row.theme).join('tr');
-    rows.each(function (row) {
-      const tr = d3.select(this);
-      tr.append('td').append('button').attr('type', 'button').text(row.theme)
-        .on('click', () => drilldown({ theme: row.theme }));
-      row.cells.forEach((count, index) => {
-        const cell = tr.append('td');
-        if (!count) { cell.text('—').style('color', '#a8b5c5'); return; }
-        cell.append('button').attr('type', 'button').text(count)
-          .style('background', color(count)).style('color', count > maximum * 0.5 ? '#fff' : '#1b4b80')
-          .attr('aria-label', `${row.theme}, ${matrix.types[index]}: ${count} records. Open records.`)
-          .on('click', () => drilldown({ theme: row.theme, type: matrix.types[index] }));
-      });
-      tr.append('td').append('button').attr('type', 'button').text(row.total)
-        .attr('aria-label', `${row.theme}: ${row.total} unique records. Open records.`)
-        .on('click', () => drilldown({ theme: row.theme }));
-    });
-  }
-
-  $('filters').addEventListener('submit', event => { event.preventDefault(); clearTimeout(searchTimer); updateView(); });
-  $('q').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(updateView, 220); });
-  filterNames.filter(name => name !== 'q').forEach(name => $(name).addEventListener('change', () => {
-    clearTimeout(searchTimer);
-    updateView();
-  }));
-  $('clear-filters').addEventListener('click', () => { clearTimeout(searchTimer); writeFilters({}); updateView(); });
-  $('retry').addEventListener('click', () => bootstrap ? updateView() : load());
-  $('more-works').addEventListener('click', () => { worksLimit += 25; renderWorks(); });
-  $('more-pairs').addEventListener('click', () => { pairsLimit += 50; renderPairTable(); });
-  $('close-pair').addEventListener('click', () => { $('pair-detail').hidden = true; });
-  $('reset-view').addEventListener('click', () => { if (graphSvg && graphZoom) graphSvg.call(graphZoom.transform, d3.zoomIdentity); });
-  $('reheat').addEventListener('click', () => {
-    if (!simulation) return;
-    simulation.nodes().forEach(node => { node.fx = null; node.fy = null; });
-    if (graphPaused) {
-      simulation.alpha(0.8);
-      for (let i = 0; i < 100; i += 1) simulation.tick();
-      const tick = simulation.on('tick');
-      if (tick) tick();
-    } else simulation.alpha(0.8).restart();
+  dots.on('focus',hover).on('blur',leave).on('keydown',(ev,d)=>{
+    if(['Enter',' '].includes(ev.key)){ev.preventDefault();selectNode(d)}
   });
-  $('pause-motion').addEventListener('click', () => {
-    graphPaused = !graphPaused;
-    if (simulation) {
-      if (graphPaused) simulation.stop();
-      else {
-        simulation.nodes().forEach(node => { node.fx = null; node.fy = null; });
-        simulation.alpha(0.4).restart();
-      }
-    }
-    $('pause-motion').textContent = graphPaused ? 'Resume motion' : 'Pause motion';
-  });
-  window.addEventListener('hashchange', setTabFromHash);
-  window.addEventListener('popstate', setTabFromHash);
-  load();
-}());
+  svg.on('click',()=>{focus=null;paintFocus()});
+}
+async function init(){
+  if(window.researchData)library=window.researchData;
+  else if(api) library=await get('./api/bootstrap');
+  else {
+    const [base,update]=await Promise.all([get('./data.json'),get('./updates.json')]);
+    const changed=new Set([...update.removed,...update.works.map(w=>w.id)]);
+    const works=base.works.filter(w=>!changed.has(w.id)).concat(update.works);
+    if(update.base_date!==base.meta.pulled||works.length!==update.total)throw Error('Mismatched editions');
+    library={works,index:update.index,meta:{pulled:update.checked}};
+  }
+  paperById=new Map(library.works.map(w=>[w.id,w]));
+  $('edition').textContent=library.works.length+' library entries · Checked '+fmt(library.meta.pulled)+' · Dates shown are NWEA posting dates.';
+  for(const [id,key] of [['theme','themes'],['type','types'],['year','year'],['author','authors']]){
+    const all=[...new Set(library.works.flatMap(w=>w[key]))].sort((a,b)=>a.localeCompare(b));
+    for(const name of id==='year'?all.reverse():all)$(id).append(new Option(name,name));
+    $(id).onchange=refresh;
+  }
+  $('filters').hidden=false;
+  $('filters').onsubmit=ev=>{ev.preventDefault();refresh()};
+  $('filters').onreset=()=>{clearTimeout(timer);$('order').value='new';$('pdf').checked=false;setTimeout(refresh,0)};
+  $('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,230)};
+  $('plus').onclick=()=>zoomBy?.(1.4);$('minus').onclick=()=>zoomBy?.(.72);$('fit').onclick=()=>fitNet?.();
+  $('unfocus').onclick=()=>{focus=null;paintFocus()};
+  $('all').onclick=()=>{ $('pdf').checked=false;$('order').value='new';location.hash='works' };
+  $('order').onchange=$('pdf').onchange=renderLibrary;
+  $('more').onclick=()=>{pageSize+=20;renderLibrary()};
+  $('about').onclick=()=>$('method').showModal();$('close').onclick=()=>$('method').close();
+  window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+  let resized;
+  window.addEventListener('resize',()=>{clearTimeout(resized);resized=setTimeout(()=>{if(view&&currentTab()==='network')draw()},160)});
+  await refresh();
+  window.scrollTo(0,0);
+}
+init().catch(fail);
+})();

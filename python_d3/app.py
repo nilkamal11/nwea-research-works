@@ -74,7 +74,10 @@ def main() -> None:
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
-    create_app().run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)
+    import json
+    from scripts.refresh_library import DEST, merged, load_data_js
+    data = merged(load_data_js(ROOT / "data.js"), json.loads(DEST.read_text("utf-8")))
+    create_app(data).run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)
 
 
 if __name__ == "__main__":
